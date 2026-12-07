@@ -1,0 +1,30 @@
+{
+  "input_count": 24,
+  "chunk_count": 24,
+  "group_size": 1,
+  "skipped": [],
+  "issues": {},
+  "unique_case_ids": 24,
+  "source": "data/corpus/history_cases.json",
+  "output": "data/chunks/history_cases.jsonl",
+  "chunk_id_strategy": "case_id（增量 upsert 幂等）",
+  "text_fields": [
+    "case_id",
+    "title",
+    "module",
+    "priority",
+    "steps",
+    "expected",
+    "preconditions",
+    "tags"
+  ],
+  "metadata_fields": [
+    "case_id",
+    "module",
+    "priority",
+    "tags",
+    "source",
+    "n_steps",
+    "n_expected"
+  ]
+}

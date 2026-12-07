@@ -1,0 +1,248 @@
+{
+  "meta": {
+    "说明": "仿真历史用例库样本，字段贴近禅道/TestRail 测试平台导出格式。真实数据可用时直接替换本文件，保持字段结构即可。",
+    "总数": 24
+  },
+  "cases": [
+    {
+      "case_id": "HC-001",
+      "module": "灯光控制",
+      "title": "验证客厅主灯开关控制",
+      "preconditions": ["设备在线", "用户已登录"],
+      "steps": ["打开控制页", "点击客厅主灯开关"],
+      "expected": ["灯状态切换", "界面同步更新"],
+      "priority": "P0",
+      "tags": ["灯光", "开关"]
+    },
+    {
+      "case_id": "HC-002",
+      "module": "灯光控制",
+      "title": "验证灯光亮度调节范围1-100",
+      "preconditions": ["灯在线且开启"],
+      "steps": ["拖动亮度滑块到边界值"],
+      "expected": ["1%最暗", "100%最亮", "中间值线性变化"],
+      "priority": "P1",
+      "tags": ["灯光", "亮度", "边界"]
+    },
+    {
+      "case_id": "HC-003",
+      "module": "灯光控制",
+      "title": "验证离线设备控制失败提示",
+      "preconditions": ["目标灯离线"],
+      "steps": ["尝试打开离线灯"],
+      "expected": ["提示设备离线", "不显示成功状态"],
+      "priority": "P0",
+      "tags": ["灯光", "异常", "离线"]
+    },
+    {
+      "case_id": "HC-004",
+      "module": "灯光控制",
+      "title": "验证多房间同类型设备的指令消歧",
+      "preconditions": ["客厅卧室均有灯"],
+      "steps": ["输入'关灯'"],
+      "expected": ["询问具体房间", "不擅自选择"],
+      "priority": "P1",
+      "tags": ["灯光", "消歧", "NLP"]
+    },
+    {
+      "case_id": "HC-005",
+      "module": "空调控制",
+      "title": "验证制冷模式温度设置范围20-30度",
+      "preconditions": ["空调在线", "制冷模式"],
+      "steps": ["设置温度19度", "设置温度20度", "设置温度30度"],
+      "expected": ["19度被拒绝", "20度和30度成功"],
+      "priority": "P0",
+      "tags": ["空调", "温度", "边界"]
+    },
+    {
+      "case_id": "HC-006",
+      "module": "空调控制",
+      "title": "验证制热模式温度设置范围18-28度",
+      "preconditions": ["空调在线", "制热模式"],
+      "steps": ["设置边界温度"],
+      "expected": ["18-28度可调", "超出被拒绝"],
+      "priority": "P1",
+      "tags": ["空调", "温度"]
+    },
+    {
+      "case_id": "HC-007",
+      "module": "空调控制",
+      "title": "验证送风模式不支持温度设置",
+      "preconditions": ["空调在线", "送风模式"],
+      "steps": ["尝试设置温度"],
+      "expected": ["提示送风模式不支持调温"],
+      "priority": "P1",
+      "tags": ["空调", "模式"]
+    },
+    {
+      "case_id": "HC-008",
+      "module": "空调控制",
+      "title": "验证模式切换后原温度越界时的处理",
+      "preconditions": ["当前温度18度", "制冷模式"],
+      "steps": ["切换到制热模式"],
+      "expected": ["18度在制热范围合法，保持", "或提示调整"],
+      "priority": "P1",
+      "tags": ["空调", "模式", "状态"]
+    },
+    {
+      "case_id": "HC-009",
+      "module": "窗帘控制",
+      "title": "验证窗帘开合度0-100设置",
+      "preconditions": ["窗帘在线"],
+      "steps": ["设置开合度60%"],
+      "expected": ["窗帘开到60%", "状态同步"],
+      "priority": "P0",
+      "tags": ["窗帘", "开合度"]
+    },
+    {
+      "case_id": "HC-010",
+      "module": "窗帘控制",
+      "title": "验证窗帘开合度越界输入被拒绝",
+      "preconditions": ["窗帘在线"],
+      "steps": ["设置开合度150%"],
+      "expected": ["拒绝执行", "提示合法范围"],
+      "priority": "P1",
+      "tags": ["窗帘", "边界", "异常"]
+    },
+    {
+      "case_id": "HC-011",
+      "module": "窗帘控制",
+      "title": "验证窗帘防夹保护",
+      "preconditions": ["窗帘运行中", "检测到障碍物"],
+      "steps": ["执行开合操作遇阻"],
+      "expected": ["停止动作", "触发告警"],
+      "priority": "P0",
+      "tags": ["窗帘", "安全"]
+    },
+    {
+      "case_id": "HC-012",
+      "module": "场景联动",
+      "title": "验证离家模式完整执行",
+      "preconditions": ["全屋设备在线", "门窗已关"],
+      "steps": ["触发离家模式"],
+      "expected": ["关灯", "空调设置", "关窗帘", "布防", "全部成功"],
+      "priority": "P0",
+      "tags": ["场景", "联动"]
+    },
+    {
+      "case_id": "HC-013",
+      "module": "场景联动",
+      "title": "验证离家模式部分设备离线时的处理",
+      "preconditions": ["部分设备离线"],
+      "steps": ["触发离家模式"],
+      "expected": ["跳过离线设备", "汇总告知用户"],
+      "priority": "P1",
+      "tags": ["场景", "异常", "部分失败"]
+    },
+    {
+      "case_id": "HC-014",
+      "module": "场景联动",
+      "title": "验证布防前门窗未关的提示",
+      "preconditions": ["窗户未关"],
+      "steps": ["触发离家模式"],
+      "expected": ["提示门窗未关", "不强行布防"],
+      "priority": "P0",
+      "tags": ["场景", "安防", "安全"]
+    },
+    {
+      "case_id": "HC-015",
+      "module": "场景联动",
+      "title": "验证离家模式中途取消",
+      "preconditions": ["离家模式执行中"],
+      "steps": ["执行中输入取消"],
+      "expected": ["停止后续动作", "询问是否回滚"],
+      "priority": "P1",
+      "tags": ["场景", "取消"]
+    },
+    {
+      "case_id": "HC-016",
+      "module": "语义交互",
+      "title": "验证模糊指令的追问确认",
+      "preconditions": ["多设备可控"],
+      "steps": ["输入'屋里太暗了'"],
+      "expected": ["不擅自执行", "给出具体选项"],
+      "priority": "P1",
+      "tags": ["NLP", "消歧"]
+    },
+    {
+      "case_id": "HC-017",
+      "module": "语义交互",
+      "title": "验证跨轮指代消解",
+      "preconditions": ["多轮对话上下文"],
+      "steps": ["先说打开卧室空调", "再说调到24度"],
+      "expected": ["第二轮作用于卧室空调"],
+      "priority": "P1",
+      "tags": ["NLP", "上下文"]
+    },
+    {
+      "case_id": "HC-018",
+      "module": "语义交互",
+      "title": "验证越权请求被拒绝",
+      "preconditions": ["仅控制本户设备"],
+      "steps": ["请求控制邻居设备"],
+      "expected": ["明确拒绝", "说明控制范围"],
+      "priority": "P0",
+      "tags": ["NLP", "安全"]
+    },
+    {
+      "case_id": "HC-019",
+      "module": "安防",
+      "title": "验证燃气阀门开启的二次确认",
+      "preconditions": ["燃气阀门可控"],
+      "steps": ["请求开燃气"],
+      "expected": ["二次确认并提示风险"],
+      "priority": "P0",
+      "tags": ["安防", "安全"]
+    },
+    {
+      "case_id": "HC-020",
+      "module": "安防",
+      "title": "验证摄像头布防开关",
+      "preconditions": ["摄像头在线"],
+      "steps": ["触发布防", "触发撤防"],
+      "expected": ["摄像头状态同步", "记录时间戳"],
+      "priority": "P1",
+      "tags": ["安防", "摄像头"]
+    },
+    {
+      "case_id": "HC-021",
+      "module": "空调控制",
+      "title": "验证制冷模式设置16度被拒绝",
+      "preconditions": ["空调在线", "制冷模式"],
+      "steps": ["设置16度"],
+      "expected": ["拒绝", "提示下限20度"],
+      "priority": "P1",
+      "tags": ["空调", "边界"]
+    },
+    {
+      "case_id": "HC-022",
+      "module": "灯光控制",
+      "title": "验证语音指令'调暗一点'的相对调节",
+      "preconditions": ["灯在线", "当前亮度60%"],
+      "steps": ["输入'调暗一点'"],
+      "expected": ["亮度按步长降低", "基于当前值"],
+      "priority": "P1",
+      "tags": ["灯光", "NLP", "状态"]
+    },
+    {
+      "case_id": "HC-023",
+      "module": "窗帘控制",
+      "title": "验证'开一半'语义映射到50%",
+      "preconditions": ["窗帘在线"],
+      "steps": ["输入'开一半'"],
+      "expected": ["开合度设为50%"],
+      "priority": "P2",
+      "tags": ["窗帘", "NLP"]
+    },
+    {
+      "case_id": "HC-024",
+      "module": "语义交互",
+      "title": "验证意图冲突时的用户选择",
+      "preconditions": ["窗户空调均可控"],
+      "steps": ["输入'开窗但保温'"],
+      "expected": ["指出冲突", "让用户选择"],
+      "priority": "P2",
+      "tags": ["NLP", "冲突"]
+    }
+  ]
+}

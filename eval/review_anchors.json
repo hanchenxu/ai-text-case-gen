@@ -1,0 +1,20 @@
+{
+  "_meta": {
+    "provenance": "agent_review_not_human",
+    "reviewed_at": "2026-12-04",
+    "rubric": "eval/human_review.md 的 0/1/2 相关性 rubric，扩展为覆盖/准确/结构/可执行/安全五项综合判断",
+    "note": "由 Agent 逐条阅读评测样本后给出的评审锚点，用于建立校准流程；非真人反馈；真人分数到位后应替换本文件并重新校准。"
+  },
+  "scores": {
+    "eval_01": 1,
+    "eval_02": 0,
+    "eval_03": 2,
+    "eval_04": 1,
+    "eval_05": 2,
+    "eval_06": 2,
+    "eval_07": 2,
+    "eval_08": 2,
+    "eval_09": 2,
+    "eval_10": 1
+  }
+}

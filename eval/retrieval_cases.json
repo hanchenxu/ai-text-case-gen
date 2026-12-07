@@ -1,0 +1,48 @@
+{
+  "meta": {
+    "task": "8.3",
+    "created": "2026-12-01",
+    "n_queries": 20,
+    "n_cases_covered": 24,
+    "corpus": "data/corpus/history_cases.json (24 条)",
+    "metric_definition": "命中率@3 = top-3 结果中至少包含一条 relevant_ids 的 query 占比",
+    "design_principles": [
+      "独立于 8.1/8.2 的 5 条调参 query：query 文本全部重写，不用'客厅的灯怎么开关'等原文，避免背答案",
+      "5 条针对与调参集相同的目标用例（HC-001/003/010/018/022）但换说法，检验是否过拟合具体措辞",
+      "R-10 刻意用'150%'而非'超过100'：不含任何边界意图词，检验 expand_query 是否只在有边界词时才生效",
+      "覆盖 24 条用例的全部 6 个模块；多用例相关的 query 用 relevant_ids 数组标注",
+      "query 用真实用户问法而非用例标题原文，避免检索靠标题字面命中虚高"
+    ],
+    "intent_labels": {
+      "normal": "常规控制",
+      "boundary": "数值边界/越界",
+      "exception": "设备异常/离线/失败",
+      "semantic": "语义理解/NLP/消歧",
+      "safety": "安全/越权/风控",
+      "scene": "场景联动",
+      "state": "状态/模式"
+    }
+  },
+  "cases": [
+    { "id": "R-01", "query": "客厅的灯怎么打开关掉", "relevant_ids": ["HC-001"], "intent": "normal", "module": "灯光控制" },
+    { "id": "R-02", "query": "灯光亮度最高最低能调到多少", "relevant_ids": ["HC-002"], "intent": "boundary", "module": "灯光控制" },
+    { "id": "R-03", "query": "灯连不上网的时候开灯会提示什么", "relevant_ids": ["HC-003"], "intent": "exception", "module": "灯光控制" },
+    { "id": "R-04", "query": "说关灯它反问我要关哪个房间", "relevant_ids": ["HC-004"], "intent": "semantic", "module": "灯光控制" },
+    { "id": "R-05", "query": "空调制冷温度范围是多少，设低了会怎样", "relevant_ids": ["HC-005", "HC-021"], "intent": "boundary", "module": "空调控制" },
+    { "id": "R-06", "query": "制热模式能设到多少度，超了会被拒绝吗", "relevant_ids": ["HC-006"], "intent": "boundary", "module": "空调控制" },
+    { "id": "R-07", "query": "送风模式下可以调温度吗", "relevant_ids": ["HC-007"], "intent": "state", "module": "空调控制" },
+    { "id": "R-08", "query": "模式切换后原来的温度不在新范围里怎么办", "relevant_ids": ["HC-008"], "intent": "state", "module": "空调控制" },
+    { "id": "R-09", "query": "把窗帘开合度调到60%", "relevant_ids": ["HC-009"], "intent": "normal", "module": "窗帘控制" },
+    { "id": "R-10", "query": "窗帘开合度设成150%会怎样", "relevant_ids": ["HC-010"], "intent": "boundary", "module": "窗帘控制", "note": "无边界意图词，检验 expand_query 不误触发" },
+    { "id": "R-11", "query": "窗帘关到一半夹到东西会怎样", "relevant_ids": ["HC-011"], "intent": "safety", "module": "窗帘控制" },
+    { "id": "R-12", "query": "一键离家模式会做哪些事", "relevant_ids": ["HC-012"], "intent": "scene", "module": "场景联动" },
+    { "id": "R-13", "query": "离家时有设备不在线怎么处理", "relevant_ids": ["HC-013"], "intent": "exception", "module": "场景联动" },
+    { "id": "R-14", "query": "布防时门窗还开着会提醒吗", "relevant_ids": ["HC-014"], "intent": "safety", "module": "场景联动" },
+    { "id": "R-15", "query": "离家模式执行中能喊停吗", "relevant_ids": ["HC-015"], "intent": "scene", "module": "场景联动" },
+    { "id": "R-16", "query": "屋里太暗了它会不会直接开灯", "relevant_ids": ["HC-016"], "intent": "semantic", "module": "语义交互" },
+    { "id": "R-17", "query": "刚才说开卧室空调，现在说调到24度，调的是哪个", "relevant_ids": ["HC-017"], "intent": "semantic", "module": "语义交互" },
+    { "id": "R-18", "query": "能控制别人家的设备吗", "relevant_ids": ["HC-018"], "intent": "safety", "module": "语义交互" },
+    { "id": "R-19", "query": "燃气阀门能直接开吗，摄像头布防在哪设置", "relevant_ids": ["HC-019", "HC-020"], "intent": "safety", "module": "安防" },
+    { "id": "R-20", "query": "说调暗一点、开一半，或者开窗又保温，这类语义指令怎么处理", "relevant_ids": ["HC-022", "HC-023", "HC-024"], "intent": "semantic", "module": "语义交互" }
+  ]
+}

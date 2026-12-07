@@ -1,0 +1,16 @@
+.env
+.venv/
+.idea/
+__pycache__/
+*.pyc
+logs/*
+data/chroma/
+data/sessions/
+logs/
+data/drafts/
+web/node_modules/
+web/dist/
+web/*.tsbuildinfo
+
+# 评测产物（运行时生成）
+eval/artifacts/

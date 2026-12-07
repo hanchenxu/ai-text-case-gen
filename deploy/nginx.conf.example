@@ -1,0 +1,56 @@
+# 内网试生产 nginx 模板
+# 用法：sudo cp deploy/nginx.conf.example /etc/nginx/conf.d/tcgen.conf
+#       sudo vi /etc/nginx/conf.d/tcgen.conf   # 改 server_name 和 root
+#       sudo nginx -t && sudo systemctl reload nginx
+
+limit_req_zone $binary_remote_addr$remote_user zone=tcgen_api:10m rate=15r/m;
+limit_req_zone $binary_remote_addr$remote_user zone=tcgen_gen:10m rate=4r/m;
+
+server {
+    listen 80;
+    server_name 10.0.0.12;              # TODO: 改成内网 IP 或域名
+
+    auth_basic "Text Case Gen";
+    auth_basic_user_file /etc/nginx/.tcgen_htpasswd;
+
+    root /opt/text-case-gen/web/dist;   # TODO: 若部署路径不同，改这里
+    index index.html;
+
+    # 监控探针免密；不要暴露给公网
+    location = /health {
+        auth_basic off;
+        proxy_pass http://127.0.0.1:8000/health;
+        access_log off;
+    }
+
+    # SSE 流式：必须精确匹配，且关闭所有缓冲，否则事件会攒到最后一次性吐出
+    location = /api/generate/stream {
+        limit_req zone=tcgen_gen burst=2 nodelay;
+        proxy_pass http://127.0.0.1:8000/generate/stream;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-User-Id $remote_user;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 300s;
+        chunked_transfer_encoding on;
+    }
+
+    # 其他 API：/api/foo 映射到后端 /foo（proxy_pass 末尾斜杠负责去掉 /api/）
+    location /api/ {
+        limit_req zone=tcgen_api burst=5 nodelay;
+        proxy_pass http://127.0.0.1:8000/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-User-Id $remote_user;
+        proxy_read_timeout 180s;
+    }
+
+    # 前端静态资源（单页应用刷新回退到 index.html）
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

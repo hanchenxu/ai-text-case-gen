@@ -1,0 +1,25 @@
+# 内网试生产 systemd 单元
+# 用法：sudo cp deploy/tcgen.service.example /etc/systemd/system/tcgen.service
+#       sudo mkdir -p /var/log/tcgen && sudo chown tcgen:tcgen /var/log/tcgen
+#       sudo systemctl daemon-reload && sudo systemctl enable --now tcgen
+
+[Unit]
+Description=Text Case Gen API (single uvicorn process)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tcgen
+Group=tcgen
+WorkingDirectory=/opt/text-case-gen
+EnvironmentFile=-/opt/text-case-gen/.env
+ExecStart=/opt/text-case-gen/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+StandardOutput=append:/var/log/tcgen/stdout.log
+StandardError=append:/var/log/tcgen/stderr.log
+
+[Install]
+WantedBy=multi-user.target

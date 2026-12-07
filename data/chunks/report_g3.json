@@ -1,0 +1,11 @@
+{
+  "input_count": 24,
+  "chunk_count": 8,
+  "group_size": 3,
+  "skipped": [],
+  "issues": {},
+  "unique_case_ids": 24,
+  "mode": "all",
+  "generated_chunks": 8,
+  "output": "data/chunks/history_cases_g3.jsonl"
+}

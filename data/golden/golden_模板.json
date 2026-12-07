@@ -1,0 +1,24 @@
+{
+  "_说明": "照此格式填写 golden_01.json ~ golden_05.json。实际文件请删掉此字段。",
+  "requirement": "req_01 的需求文本或摘要（建议直接贴原文，便于评测阶段 对照）",
+  "cases": [
+    {
+      "case_id": "TC-001",
+      "title": "一句话说清验证点",
+      "preconditions": ["前置条件1", "前置条件2"],
+      "steps": ["步骤1", "步骤2", "步骤3"],
+      "expected_results": ["预期结果1", "预期结果2"],
+      "priority": "P0",
+      "requirement_ref": "指向需求里的具体句子（算覆盖率用）"
+    },
+    {
+      "case_id": "TC-002",
+      "title": "边界场景示例——Agent 容易漏的那种",
+      "preconditions": [],
+      "steps": ["步骤1", "步骤2"],
+      "expected_results": ["预期结果1"],
+      "priority": "P1",
+      "requirement_ref": "需求中的边界描述，或'需求未明说但根据经验补充'"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "说明": "仿真接口文档样本，字段贴近真实接口定义。get_api_doc 工具用关键词精确匹配查询。",
+    "总数": 8
+  },
+  "apis": [
+    {
+      "api_name": "控制空调",
+      "method": "POST",
+      "path": "/v1/devices/ac/control",
+      "description": "设置空调开关、模式、目标温度。制冷模式温度范围20-30度，制热18-28度，送风模式不支持调温。",
+      "params": {
+        "device_id": "string，设备唯一标识",
+        "power": "string，on/off",
+        "mode": "string，cool/heat/fan/auto",
+        "target_temp": "integer，目标温度，单位摄氏度"
+      },
+      "response": {
+        "code": "0 成功 / 40001 温度超出模式允许范围 / 40002 设备离线",
+        "data": "当前设备状态"
+      },
+      "keywords": ["空调", "制冷", "制热", "送风", "温度", "模式"]
+    },
+    {
+      "api_name": "控制灯光",
+      "method": "POST",
+      "path": "/v1/devices/light/control",
+      "description": "设置灯光开关和亮度。亮度范围0-100，相对调节需基于当前亮度计算。",
+      "params": {
+        "device_id": "string，设备唯一标识",
+        "power": "string，on/off",
+        "brightness": "integer，目标亮度0-100",
+        "delta": "integer，相对调节量（正负），基于当前值计算"
+      },
+      "response": {
+        "code": "0 成功 / 40003 亮度越界 / 40002 设备离线",
+        "data": "当前亮度"
+      },
+      "keywords": ["灯光", "亮度", "调光", "开关"]
+    },
+    {
+      "api_name": "控制窗帘",
+      "method": "POST",
+      "path": "/v1/devices/curtain/control",
+      "description": "设置窗帘开合度，范围0-100（整数）。越界应拒绝而非钳制，支持防夹暂停。",
+      "params": {
+        "device_id": "string，设备唯一标识",
+        "openness": "integer，开合度0-100",
+        "action": "string，open/close/pause（防夹）"
+      },
+      "response": {
+        "code": "0 成功 / 40004 开合度越界须拒绝 / 40002 设备离线",
+        "data": "当前开合度"
+      },
+      "keywords": ["窗帘", "开合度", "越界", "防夹"]
+    },
+    {
+      "api_name": "查询设备状态",
+      "method": "GET",
+      "path": "/v1/devices/{device_id}/status",
+      "description": "查询单个设备的在线状态与当前属性。下发控制指令前应先校验在线状态，避免谎报成功。",
+      "params": {
+        "device_id": "string，设备唯一标识（路径参数）"
+      },
+      "response": {
+        "code": "0 成功 / 40002 设备离线",
+        "data": "online: boolean, attributes: object"
+      },
+      "keywords": ["设备状态", "在线", "离线", "校验"]
+    },
+    {
+      "api_name": "触发场景模式",
+      "method": "POST",
+      "path": "/v1/scenes/{scene_name}/trigger",
+      "description": "触发离家/回家等场景模式，编排多个设备动作。单个动作失败不应中断其余动作，需汇总返回。",
+      "params": {
+        "scene_name": "string，场景名（路径参数），如 away_home",
+        "actions": "array，设备动作列表",
+        "continue_on_failure": "boolean，单个失败时是否继续，默认true"
+      },
+      "response": {
+        "code": "0 全部成功 / 207 部分成功（含失败明细）",
+        "data": "每个动作的执行结果列表"
+      },
+      "keywords": ["离家模式", "场景", "联动", "部分失败", "布防"]
+    },
+    {
+      "api_name": "启动安防布防",
+      "method": "POST",
+      "path": "/v1/security/arm",
+      "description": "启动安防布防。布防前需确认门窗已关闭，未关闭时应提示用户确认。",
+      "params": {
+        "mode": "string，away/home",
+        "force": "boolean，门窗未关时是否强制布防，默认false"
+      },
+      "response": {
+        "code": "0 成功 / 40005 门窗未关需确认",
+        "data": "布防状态与未关门窗列表"
+      },
+      "keywords": ["安防", "布防", "门窗", "确认"]
+    },
+    {
+      "api_name": "语义指令解析",
+      "method": "POST",
+      "path": "/v1/nlp/parse",
+      "description": "将自然语言指令解析为设备动作。信息不足时应返回需要澄清的字段而非猜测；安全类动作需标记二次确认。",
+      "params": {
+        "utterance": "string，用户原始话语",
+        "context": "object，多轮对话上下文（用于指代消解）"
+      },
+      "response": {
+        "code": "0 成功",
+        "data": "actions: array, need_clarify: array, need_confirm: boolean"
+      },
+      "keywords": ["语义", "意图", "消歧", "指代", "确认", "模糊"]
+    },
+    {
+      "api_name": "撤销操作",
+      "method": "POST",
+      "path": "/v1/actions/rollback",
+      "description": "撤销已执行的动作序列，用于用户纠错场景。需恢复执行前的设备状态。",
+      "params": {
+        "action_ids": "array，要撤销的动作ID列表"
+      },
+      "response": {
+        "code": "0 成功 / 40006 动作不可撤销",
+        "data": "恢复后的设备状态"
+      },
+      "keywords": ["撤销", "回滚", "纠错", "恢复"]
+    }
+  ]
+}

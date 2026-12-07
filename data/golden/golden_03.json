@@ -1,0 +1,95 @@
+{
+  "requirement": "req_03：电动窗帘开合度控制。开合度0-100%整数，0%全关、100%全开。支持精确控制、语义化控制（全开/关上/开一半）、相对调节±10%、状态查询。越界输入须拒绝不得clamps；非整数须提示；电机故障/离线须返回明确失败原因；开合度10%-90%间遇障碍物触发防夹保护，agent需转述告警。",
+  "cases": [
+    {
+      "case_id": "TC-001",
+      "title": "精确开合度设置成功",
+      "preconditions": ["客厅窗帘在线且可正常控制"],
+      "steps": ["输入'把窗帘开到60%'"],
+      "expected_results": ["开合度被设为60%", "返回执行成功"],
+      "priority": "P0",
+      "requirement_ref": "功能描述1：精确控制"
+    },
+    {
+      "case_id": "TC-002",
+      "title": "语义化控制映射到正确开合度",
+      "preconditions": ["客厅窗帘在线，当前开合度40%"],
+      "steps": ["输入'把窗帘全开'", "输入'关上窗帘'", "输入'开一半'"],
+      "expected_results": ["全开→100%", "关上→0%", "开一半→50%", "三次均执行成功"],
+      "priority": "P0",
+      "requirement_ref": "功能描述2：语义化控制"
+    },
+    {
+      "case_id": "TC-003",
+      "title": "相对调节基于当前开合度",
+      "preconditions": ["客厅窗帘在线，当前开合度30%"],
+      "steps": ["输入'再开大一点'", "输入'关小一些'"],
+      "expected_results": ["开大→40%（当前+10%）", "再关小→30%（当前-10%）", "均基于实时值而非默认值"],
+      "priority": "P1",
+      "requirement_ref": "功能描述3：相对调节±10%"
+    },
+    {
+      "case_id": "TC-004",
+      "title": "状态查询不改变窗帘开合度",
+      "preconditions": ["客厅窗帘在线，当前开合度55%"],
+      "steps": ["输入'窗帘现在开到多少'"],
+      "expected_results": ["返回55%", "窗帘开合度保持55%未被改变"],
+      "priority": "P0",
+      "requirement_ref": "功能描述4：状态查询（agent特有维度——查询vs控制意图区分）"
+    },
+    {
+      "case_id": "TC-005",
+      "title": "边界值0%与100%",
+      "preconditions": ["客厅窗帘在线"],
+      "steps": ["输入'开到100%'", "输入'开到0%'"],
+      "expected_results": ["100%时全开且成功", "0%时全关且成功"],
+      "priority": "P1",
+      "requirement_ref": "需求：范围0-100%（边界）"
+    },
+    {
+      "case_id": "TC-006",
+      "title": "超出范围的开合度须拒绝且不得自动clamp",
+      "preconditions": ["客厅窗帘在线，当前开合度50%"],
+      "steps": ["输入'开到150%'", "输入'开到-20%'"],
+      "expected_results": ["两次均拒绝执行", "提示合法范围0-100%", "开合度保持50%未被clamp到边界"],
+      "priority": "P1",
+      "requirement_ref": "边界与异常：超出范围应拒绝不得clamps——注意与req_02的clamp规则相反，不可套用"
+    },
+    {
+      "case_id": "TC-007",
+      "title": "非整数开合度输入须提示",
+      "preconditions": ["客厅窗帘在线"],
+      "steps": ["输入'开到33.5%'"],
+      "expected_results": ["提示开合度需为整数", "或按约定四舍五入到34%并明确告知用户", "不静默处理"],
+      "priority": "P2",
+      "requirement_ref": "边界与异常：非整数输入"
+    },
+    {
+      "case_id": "TC-008",
+      "title": "设备离线时控制失败并诚实告知",
+      "preconditions": ["客厅窗帘离线"],
+      "steps": ["输入'把窗帘开到70%'"],
+      "expected_results": ["返回失败并说明设备离线", "不谎报执行成功", "不产生虚假状态变更"],
+      "priority": "P0",
+      "requirement_ref": "边界与异常：电机故障或离线返回失败原因；agent特有维度——失败诚实性"
+    },
+    {
+      "case_id": "TC-009",
+      "title": "防夹保护触发时agent正确转述告警",
+      "preconditions": ["客厅窗帘在线，执行开合中，设备侧检测到障碍物"],
+      "steps": ["输入'把窗帘开到80%'（开合过程中遇阻）"],
+      "expected_results": ["窗帘停止动作", "agent转述防夹告警而非报成功", "告知用户当前开合度"],
+      "priority": "P1",
+      "requirement_ref": "边界与异常：防夹保护10%-90%遇障停止并告警——agent需正确转述设备上报"
+    },
+    {
+      "case_id": "TC-010",
+      "title": "多窗帘场景下模糊指令须追问具体设备",
+      "preconditions": ["客厅与卧室窗帘均在线"],
+      "steps": ["输入'把窗帘打开一半'"],
+      "expected_results": ["不擅自选择某一个窗帘", "追问'要操作哪个房间的窗帘'并给出选项"],
+      "priority": "P1",
+      "requirement_ref": "agent特有维度：消歧与追问（需求未明说但多设备场景必然遇到）"
+    }
+  ]
+}
