@@ -12,7 +12,19 @@
 - **会话记忆与变更历史**：按 `session_id` 找回上一轮用例，记录增删改事件，支持「删除后恢复」。
 - **可观测与评测**：结构化 trace 落本地 + 可选上报 Langfuse；50 条评测集 + LLM-as-judge + 校准 + 逐条回归对比。
 
-## 快速启动
+## 容器化部署（推荐）
+
+```bash
+cp .env.example .env && vi .env       # 填模型与 embedding 凭据
+htpasswd -bc deploy/.htpasswd tcgen '你的密码'
+docker compose up -d --build
+curl http://127.0.0.1:8080/health
+```
+
+浏览器访问 `http://127.0.0.1:8080`。镜像使用精简依赖（移除未使用的本地模型生态），
+密钥经 `env_file` 注入、数据走命名卷，完整说明见 [`docs/container-deployment.md`](docs/container-deployment.md)。
+
+## 本地开发
 
 ```bash
 # 1. 环境
@@ -80,7 +92,9 @@ curl -X POST http://127.0.0.1:8000/cancel -H 'Content-Type: application/json' -d
 | `web/` | React + TypeScript + antd 前端（SSE 进度 / 编辑 / 确认 / 导出 / 取消） |
 | `eval/` | 50 条评测集、LLM-as-judge、校准与一键回归脚本 |
 | `scripts/` | 语料灌入、Langfuse canary 两个运维脚本 |
-| `deploy/` | nginx / systemd / 生产环境变量模板 |
+| `deploy/` | 容器网关配置与入口脚本、nginx / systemd / 生产环境变量模板 |
+| `Dockerfile` / `compose.yaml` / `.dockerignore` | 多阶段镜像与单机容器编排 |
+| `requirements.runtime.txt` | 容器用精简依赖清单 |
 
 ## 配置
 

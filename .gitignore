@@ -14,3 +14,6 @@ web/*.tsbuildinfo
 
 # 评测产物（运行时生成）
 eval/artifacts/
+
+# 容器网关凭据（含密码哈希，不进版本库）
+deploy/.htpasswd

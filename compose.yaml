@@ -1,0 +1,59 @@
+# 企业级单机部署：网关 + API，密钥隔离，数据持久化。
+# 启动：docker compose up -d --build
+# 访问：http://127.0.0.1:8080（Basic Auth 用户名/密码见 deploy/.htpasswd）
+
+services:
+  gateway:
+    build:
+      context: .
+      target: gateway
+    image: text-case-gen-gateway:local
+    container_name: tcgen-gateway
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./deploy/.htpasswd:/etc/nginx/.htpasswd:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+
+  api:
+    build:
+      context: .
+      target: api
+    image: text-case-gen-api:local
+    container_name: tcgen-api
+    env_file:
+      - .env
+    environment:
+      LANGFUSE_ENVIRONMENT: production
+    volumes:
+      - tcgen-chroma:/opt/tcgen/data/chroma
+      - tcgen-sessions:/opt/tcgen/data/sessions
+      - tcgen-drafts:/opt/tcgen/data/drafts
+      - tcgen-logs:/opt/tcgen/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    restart: unless-stopped
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
+
+volumes:
+  tcgen-chroma:
+  tcgen-sessions:
+  tcgen-drafts:
+  tcgen-logs:
