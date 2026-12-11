@@ -13,7 +13,7 @@ server {
     auth_basic "Text Case Gen";
     auth_basic_user_file /etc/nginx/.tcgen_htpasswd;
 
-    root /opt/text-case-gen/web/dist;   # TODO: 若部署路径不同，改这里
+    root /opt/ai-text-case-gen/web/dist;   # TODO: 若部署路径不同，改这里
     index index.html;
 
     # 监控探针免密；不要暴露给公网

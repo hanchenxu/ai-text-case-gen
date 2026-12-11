@@ -546,7 +546,7 @@ class LangfusePublisher:
 
         return {"resourceSpans": [{
             "resource": {"attributes": [
-                _attr("service.name", "text-case-gen"),
+                _attr("service.name", "ai-text-case-gen"),
                 _attr("service.version", "16.2"),
             ]},
             "scopeSpans": [{

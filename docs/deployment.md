@@ -6,24 +6,24 @@
 
 ```bash
 sudo useradd -r -s /usr/sbin/nologin tcgen
-sudo mkdir -p /opt/text-case-gen
-sudo cp -r <项目目录>/. /opt/text-case-gen/
-sudo chown -R tcgen:tcgen /opt/text-case-gen
+sudo mkdir -p /opt/ai-text-case-gen
+sudo cp -r <项目目录>/. /opt/ai-text-case-gen/
+sudo chown -R tcgen:tcgen /opt/ai-text-case-gen
 ```
 
 ## 2. Python 环境
 
 ```bash
-sudo -u tcgen python3.13 -m venv /opt/text-case-gen/.venv
-sudo -u tcgen /opt/text-case-gen/.venv/bin/pip install -r /opt/text-case-gen/requirements.txt
+sudo -u tcgen python3.13 -m venv /opt/ai-text-case-gen/.venv
+sudo -u tcgen /opt/ai-text-case-gen/.venv/bin/pip install -r /opt/ai-text-case-gen/requirements.txt
 ```
 
 ## 3. 配置
 
 ```bash
-sudo -u tcgen cp /opt/text-case-gen/deploy/env.prod.example /opt/text-case-gen/.env
-sudo -u tcgen chmod 600 /opt/text-case-gen/.env
-sudo -u tcgen vi /opt/text-case-gen/.env
+sudo -u tcgen cp /opt/ai-text-case-gen/deploy/env.prod.example /opt/ai-text-case-gen/.env
+sudo -u tcgen chmod 600 /opt/ai-text-case-gen/.env
+sudo -u tcgen vi /opt/ai-text-case-gen/.env
 ```
 
 必填：`OPENAI_API_KEY` / `OPENAI_BASE_URL` / `MODEL_NAME`，用 RAG 还需 `SILICONFLOW_API_KEY`。
@@ -32,7 +32,7 @@ sudo -u tcgen vi /opt/text-case-gen/.env
 ## 4. 前端构建
 
 ```bash
-cd /opt/text-case-gen/web
+cd /opt/ai-text-case-gen/web
 sudo -u tcgen npm install
 sudo -u tcgen npm run build      # 产出 web/dist/
 ```
